@@ -14,6 +14,10 @@
     .intro { margin: 18px 0 28px; color: #c4cad5; font-size: 1.08rem; line-height: 1.7; }
     .card { padding: 24px; border: 1px solid #2c3442; border-radius: 18px; background: #191d24; }
     h2 { margin-top: 0; }
+    .progress-card { margin: 22px 0; padding: 16px 18px; border-radius: 14px; background: #202a3a; }
+    .progress-card p { margin: 0 0 10px; font-weight: 700; }
+    .track { height: 10px; overflow: hidden; border-radius: 999px; background: #354156; }
+    .bar { height: 100%; width: 0; border-radius: inherit; background: #62d59b; transition: width .2s ease; }
     .practice[hidden] { display: none; }
     .step { margin: 14px 0; padding: 17px; border: 1px solid #303947; border-radius: 12px; background: #141820; }
     .step h3 { margin: 0 0 8px; font-size: 1.05rem; }
@@ -30,6 +34,12 @@
     <p class="tag">假日在家 · 第一次練習</p>
     <h1>DaVinci Resolve<br>從第一刀開始</h1>
     <p class="intro">用幾分鐘完成一個真正的剪輯小任務：把素材放到時間軸，並剪掉不需要的前後片段。</p>
+    <section class="progress-card" aria-live="polite">
+      <p id="progress-text">今日完成 0／4 步</p>
+      <div class="track" role="progressbar" aria-label="今日練習進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+        <div id="progress-bar" class="bar"></div>
+      </div>
+    </section>
     <section class="card">
       <h2>準備好了嗎？</h2>
       <p>這次會用眼睛看步驟、用雙手在 DaVinci Resolve 實作。</p>
@@ -66,14 +76,23 @@
     const practice = document.querySelector('#practice');
     const boxes = [...document.querySelectorAll('input[type="checkbox"]')];
     const done = document.querySelector('#done');
+    const progressText = document.querySelector('#progress-text');
+    const progressBar = document.querySelector('#progress-bar');
+    const progressTrack = document.querySelector('.track');
 
     start.addEventListener('click', () => {
       practice.hidden = false;
       practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    boxes.forEach(box => box.addEventListener('change', () => {
-      done.hidden = !boxes.every(item => item.checked);
-    }));
+    function updateProgress() {
+      const completed = boxes.filter(item => item.checked).length;
+      const percent = (completed / boxes.length) * 100;
+      progressText.textContent = `今日完成 ${completed}／${boxes.length} 步`;
+      progressBar.style.width = `${percent}%`;
+      progressTrack.setAttribute('aria-valuenow', completed);
+      done.hidden = completed !== boxes.length;
+    }
+    boxes.forEach(box => box.addEventListener('change', updateProgress));
   </script>
 </body>
 </html>
