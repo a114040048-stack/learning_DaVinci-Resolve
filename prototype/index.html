@@ -14,6 +14,13 @@
     .intro { margin: 18px 0 28px; color: #c4cad5; font-size: 1.08rem; line-height: 1.7; }
     .card { padding: 24px; border: 1px solid #2c3442; border-radius: 18px; background: #191d24; }
     h2 { margin-top: 0; }
+    .practice[hidden] { display: none; }
+    .step { margin: 14px 0; padding: 17px; border: 1px solid #303947; border-radius: 12px; background: #141820; }
+    .step h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .step p { margin: 0 0 14px; color: #d0d6e0; line-height: 1.55; }
+    label { display: flex; gap: 10px; align-items: flex-start; color: #dce7ff; cursor: pointer; }
+    input { width: 19px; height: 19px; accent-color: #4b8cff; }
+    .done { margin: 20px 0 0; padding: 16px; border-radius: 12px; background: #123a2d; color: #c8ffe3; font-weight: 700; }
     button { width: 100%; padding: 15px 18px; border: 0; border-radius: 12px; background: #4b8cff; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
     button:hover { background: #6a9fff; }
   </style>
@@ -26,8 +33,47 @@
     <section class="card">
       <h2>準備好了嗎？</h2>
       <p>這次會用眼睛看步驟、用雙手在 DaVinci Resolve 實作。</p>
-      <button type="button">開始今天的練習</button>
+      <button id="start" type="button">開始今天的練習</button>
+    </section>
+    <section id="practice" class="practice" hidden>
+      <h2>跟著做：剪出你的第一刀</h2>
+      <p class="intro">先開啟 DaVinci Resolve，準備一段可練習的手機影片。每完成一步就在這裡打勾。</p>
+      <article class="step">
+        <h3>1. 建立專案</h3>
+        <p>在 Project Manager 按「New Project」，命名為「第一次剪輯」，再按 Create。</p>
+        <label><input type="checkbox">我已建立「第一次剪輯」專案</label>
+      </article>
+      <article class="step">
+        <h3>2. 匯入一段素材</h3>
+        <p>在 Media Pool 空白處按右鍵，選 Import Media，挑一段自己拍的影片後按 Open。</p>
+        <label><input type="checkbox">我已在 Media Pool 看見一段影片</label>
+      </article>
+      <article class="step">
+        <h3>3. 放到時間軸</h3>
+        <p>切到 Edit 頁面，把影片從 Media Pool 拖到下方時間軸；跳出設定時選擇建立時間軸。</p>
+        <label><input type="checkbox">我已把影片放進時間軸</label>
+      </article>
+      <article class="step">
+        <h3>4. 剪掉前後多餘片段</h3>
+        <p>把播放頭移到想開始的位置，按 Command + B（Windows 是 Ctrl + B）切一刀；對結尾再切一刀，點選多餘片段後按 Delete。</p>
+        <label><input type="checkbox">我已剪掉一段不需要的畫面</label>
+      </article>
+      <p id="done" class="done" hidden>完成！你已經實際完成一次「匯入 → 上時間軸 → 修剪」的剪輯流程。</p>
     </section>
   </main>
+  <script>
+    const start = document.querySelector('#start');
+    const practice = document.querySelector('#practice');
+    const boxes = [...document.querySelectorAll('input[type="checkbox"]')];
+    const done = document.querySelector('#done');
+
+    start.addEventListener('click', () => {
+      practice.hidden = false;
+      practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    boxes.forEach(box => box.addEventListener('change', () => {
+      done.hidden = !boxes.every(item => item.checked);
+    }));
+  </script>
 </body>
 </html>
