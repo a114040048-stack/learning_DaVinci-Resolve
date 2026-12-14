@@ -3,96 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DaVinci Resolve｜第一次剪輯練習</title>
+  <title>DaVinci Resolve｜剪輯練習地圖</title>
   <style>
     :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: #101216; color: #f5f7fb; }
-    main { width: min(680px, 100%); margin: 0 auto; padding: 32px 20px 48px; }
-    .tag { display: inline-block; margin: 0 0 14px; padding: 6px 10px; border-radius: 99px; background: #243047; color: #bcd2ff; font-size: .9rem; }
-    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.18; }
-    .intro { margin: 18px 0 28px; color: #c4cad5; font-size: 1.08rem; line-height: 1.7; }
-    .card { padding: 24px; border: 1px solid #2c3442; border-radius: 18px; background: #191d24; }
-    h2 { margin-top: 0; }
-    .progress-card { margin: 22px 0; padding: 16px 18px; border-radius: 14px; background: #202a3a; }
-    .progress-card p { margin: 0 0 10px; font-weight: 700; }
-    .track { height: 10px; overflow: hidden; border-radius: 999px; background: #354156; }
-    .bar { height: 100%; width: 0; border-radius: inherit; background: #62d59b; transition: width .2s ease; }
-    .practice[hidden] { display: none; }
-    .step { margin: 14px 0; padding: 17px; border: 1px solid #303947; border-radius: 12px; background: #141820; }
+    body { margin: 0; background: #101216; color: #f5f7fb; }
+    main { width: min(900px, 100%); margin: auto; padding: 28px 20px 56px; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.16; }
+    h2 { margin: 0 0 12px; }
+    p { line-height: 1.65; }
+    .tag { color: #a9c5ff; font-weight: 700; }
+    .muted { color: #bdc5d2; }
+    .toprow, .nav, .row, .lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nav { justify-content: flex-start; flex-wrap: wrap; margin: 24px 0; }
+    .nav button, .topic, .secondary { background: #242b36; border: 1px solid #394354; color: #e9edf5; }
+    button, select { border: 0; border-radius: 11px; padding: 12px 16px; font: inherit; cursor: pointer; }
+    button.primary { background: #4b8cff; color: white; font-weight: 700; }
+    button:hover { filter: brightness(1.13); }
+    .card { margin: 16px 0; padding: 22px; border: 1px solid #303947; border-radius: 16px; background: #191d24; }
+    .progress { background: #202a3a; }
+    .track { height: 10px; border-radius: 10px; background: #384457; overflow: hidden; }
+    .bar { height: 100%; width: 0; background: #62d59b; transition: width .2s; }
+    .map { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+    .topic { text-align: left; min-height: 95px; }
+    .topic[aria-pressed="true"] { border-color: #75a7ff; background: #263a58; }
+    .topic small { display: block; margin-top: 7px; color: #bac7dc; }
+    .step { margin: 12px 0; padding: 16px; border-radius: 12px; background: #141820; border: 1px solid #303947; }
     .step h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    .step p { margin: 0 0 14px; color: #d0d6e0; line-height: 1.55; }
-    label { display: flex; gap: 10px; align-items: flex-start; color: #dce7ff; cursor: pointer; }
+    .step p { margin: 0 0 12px; }
+    label { display: flex; gap: 10px; align-items: center; cursor: pointer; color: #dce7ff; }
     input { width: 19px; height: 19px; accent-color: #4b8cff; }
-    .done { margin: 20px 0 0; padding: 16px; border-radius: 12px; background: #123a2d; color: #c8ffe3; font-weight: 700; }
-    button { width: 100%; padding: 15px 18px; border: 0; border-radius: 12px; background: #4b8cff; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-    button:hover { background: #6a9fff; }
+    .media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); gap: 16px; align-items: center; }
+    .mock { padding: 12px; border-radius: 12px; background: #0d1118; border: 1px solid #455064; }
+    .preview { height: 100px; display: grid; place-items: center; border-radius: 7px; color: #cbd9f1; background: linear-gradient(135deg, #304967, #1c2533 50%, #765d48); }
+    .timeline { display: flex; gap: 4px; margin-top: 10px; }
+    .timeline i { height: 15px; flex: 1; border-radius: 3px; background: #67a4e8; }
+    .timeline i:nth-child(2) { background: #53bd8b; }
+    .timeline i:nth-child(3) { background: #ce9458; }
+    a { color: #8db7ff; }
+    dialog { width: min(560px, calc(100% - 24px)); color: #f5f7fb; background: #191d24; border: 1px solid #465266; border-radius: 16px; }
+    dialog::backdrop { background: #000a; }
+    kbd { padding: 4px 8px; border: 1px solid #546174; border-radius: 6px; background: #242b36; }
+    .done { padding: 14px; border-radius: 10px; background: #123a2d; color: #c8ffe3; font-weight: 700; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) { main { padding: 22px 15px 40px; } .media { grid-template-columns: 1fr; } .toprow { align-items: flex-start; flex-direction: column; } }
   </style>
 </head>
 <body>
-  <main>
-    <p class="tag">假日在家 · 第一次練習</p>
-    <h1>DaVinci Resolve<br>從第一刀開始</h1>
-    <p class="intro">用幾分鐘完成一個真正的剪輯小任務：把素材放到時間軸，並剪掉不需要的前後片段。</p>
-    <section class="progress-card" aria-live="polite">
-      <p id="progress-text">今日完成 0／4 步</p>
-      <div class="track" role="progressbar" aria-label="今日練習進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-        <div id="progress-bar" class="bar"></div>
-      </div>
-    </section>
-    <section class="card">
-      <h2>準備好了嗎？</h2>
-      <p>這次會用眼睛看步驟、用雙手在 DaVinci Resolve 實作。</p>
-      <button id="start" type="button">開始今天的練習</button>
-    </section>
-    <section id="practice" class="practice" hidden>
-      <h2>跟著做：剪出你的第一刀</h2>
-      <p class="intro">先開啟 DaVinci Resolve，準備一段可練習的手機影片。每完成一步就在這裡打勾。</p>
-      <article class="step">
-        <h3>1. 建立專案</h3>
-        <p>在 Project Manager 按「New Project」，命名為「第一次剪輯」，再按 Create。</p>
-        <label><input type="checkbox">我已建立「第一次剪輯」專案</label>
-      </article>
-      <article class="step">
-        <h3>2. 匯入一段素材</h3>
-        <p>在 Media Pool 空白處按右鍵，選 Import Media，挑一段自己拍的影片後按 Open。</p>
-        <label><input type="checkbox">我已在 Media Pool 看見一段影片</label>
-      </article>
-      <article class="step">
-        <h3>3. 放到時間軸</h3>
-        <p>切到 Edit 頁面，把影片從 Media Pool 拖到下方時間軸；跳出設定時選擇建立時間軸。</p>
-        <label><input type="checkbox">我已把影片放進時間軸</label>
-      </article>
-      <article class="step">
-        <h3>4. 剪掉前後多餘片段</h3>
-        <p>把播放頭移到想開始的位置，按 Command + B（Windows 是 Ctrl + B）切一刀；對結尾再切一刀，點選多餘片段後按 Delete。</p>
-        <label><input type="checkbox">我已剪掉一段不需要的畫面</label>
-      </article>
-      <p id="done" class="done" hidden>完成！你已經實際完成一次「匯入 → 上時間軸 → 修剪」的剪輯流程。</p>
-    </section>
-  </main>
-  <script>
-    const start = document.querySelector('#start');
-    const practice = document.querySelector('#practice');
-    const boxes = [...document.querySelectorAll('input[type="checkbox"]')];
-    const done = document.querySelector('#done');
-    const progressText = document.querySelector('#progress-text');
-    const progressBar = document.querySelector('#progress-bar');
-    const progressTrack = document.querySelector('.track');
-
-    start.addEventListener('click', () => {
-      practice.hidden = false;
-      practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    function updateProgress() {
-      const completed = boxes.filter(item => item.checked).length;
-      const percent = (completed / boxes.length) * 100;
-      progressText.textContent = `今日完成 ${completed}／${boxes.length} 步`;
-      progressBar.style.width = `${percent}%`;
-      progressTrack.setAttribute('aria-valuenow', completed);
-      done.hidden = completed !== boxes.length;
-    }
-    boxes.forEach(box => box.addEventListener('change', updateProgress));
-  </script>
+<main>
+  <div class="toprow"><div><p class="tag">假日在家 · 看步驟、動手做</p><h1>DaVinci Resolve<br>剪輯學習地圖</h1></div><button class="secondary" id="shortcuts">⌨ 快捷鍵總覽</button></div>
+  <p class="muted">從基礎剪輯開始，選一個想練的主題。完成今天的任務後，還可以接著挑戰下一課。</p>
+  <nav class="nav" aria-label="頁面導覽"><button class="primary" id="goMap">選學習主題</button><button id="goPractice">今日練習</button></nav>
+  <section class="card progress"><div class="row"><h2>今天的進度</h2><strong id="progressText">0／4 步</strong></div><div class="track" role="progressbar" aria-label="今日練習進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="bar" id="progressBar"></div></div><p class="muted" id="progressHint">完成一課後，可以繼續下一課。</p></section>
+  <section class="card" id="mapSection"><h2>學習地圖</h2><p class="muted">挑選想學的主題；每個主題都有一個可以立刻動手的任務。</p><div class="map" id="topicMap"></div></section>
+  <section class="card" id="lessonSection"><div class="lesson-head"><div><p class="tag" id="lessonLabel">主題 1 · 入門</p><h2 id="lessonTitle">建立專案與匯入素材</h2></div><button class="secondary" id="nextLesson">完成後學下一課 →</button></div>
+    <p class="muted" id="lessonIntro"></p>
+    <div class="media"><div><div id="steps"></div><p id="completeMsg" class="done" hidden>完成！這一課已完成。你可以選下一個主題繼續練習。</p></div>
+      <div><div class="mock" role="img" aria-label="DaVinci Resolve 編輯頁面的時間軸示意圖"><div class="preview">預覽畫面區</div><div class="timeline"><i></i><i></i><i></i></div><small class="muted">示意：影片片段排列在時間軸</small></div><p class="muted">視覺提示：上方是預覽，下方時間軸可以拖放和修剪片段。</p><a href="https://www.blackmagicdesign.com/products/davinciresolve/training" target="_blank" rel="noreferrer">開啟 Blackmagic Design 官方教學素材 ↗</a></div>
+    </div>
+  </section>
+  <section class="card"><h2>繼續學習</h2><p class="muted">今天完成後不用停在這裡：從學習地圖選另一個主題，做一個短任務，逐步累積剪出 3 分鐘影片需要的能力。</p><button class="primary" id="continue">完成本課，繼續下一課</button></section>
+</main>
+<dialog id="shortcutDialog"><div class="row"><h2>常用快捷鍵</h2><button class="secondary" id="closeShortcuts">關閉</button></div><p>先記住這幾個，練習時可少找工具。</p><p><kbd>A</kbd> 選取工具　<kbd>B</kbd> 刀片工具</p><p><kbd>Space</kbd> 播放／暫停　<kbd>⌘/Ctrl + B</kbd> 在播放頭切開片段</p><p><kbd>⌘/Ctrl + Z</kbd> 復原　<kbd>Delete</kbd> 刪除選取片段</p><small class="muted">不同作業系統或鍵盤設定可能略有差異，請以軟體選單顯示為準。</small></dialog>
+<script>
+const lessons = [
+  {title:'建立專案與匯入素材', intro:'從一段自己拍的手機影片開始，建立專案並把素材放進剪輯工作區。', steps:[['建立專案','在 Project Manager 按 New Project，命名「週末練習」，再按 Create。'],['匯入影片','在 Media Pool 空白處按右鍵選 Import Media，挑一段自己的影片後按 Open。'],['放到時間軸','切到 Edit 頁面，把影片拖到下方時間軸；提示建立時間軸時確認。'],['播放檢查','按 Space 播放與暫停，確認預覽畫面跟著時間軸移動。']]},
+  {title:'修剪片段與整理節奏', intro:'練習切開片段、刪掉多餘畫面，讓影片更俐落。', steps:[['找到多餘畫面','播放素材，找一段開頭或結尾不需要的部分。'],['切開片段','把播放頭移到切點，按 ⌘/Ctrl + B 分割片段。'],['刪除多餘片段','選取不需要的片段並按 Delete，再播放確認接點自然。'],['整理節奏','再找一個停頓或重複畫面修剪，讓內容更緊湊。']]},
+  {title:'加入標題與文字', intro:'替影片加上清楚的標題，開始整理觀眾看到的資訊。', steps:[['開啟標題','在 Effects 中找到 Titles，挑一個簡單標題拖到影片上方軌道。'],['修改文字','選取標題片段，在 Inspector 改成影片主題名稱。'],['調整長度','拖曳標題片段邊緣，讓文字停留約 3 秒。'],['播放檢查','播放標題出現的位置，確認沒有遮住重要畫面。']]},
+  {title:'調整音量與淡入淡出', intro:'讓聲音不突然爆出或中斷，替影片加上柔和的開頭或結尾。', steps:[['聽一次原音','播放片段，留意音量忽大忽小或背景雜音。'],['調整音量','選取音訊片段，在 Inspector 微調音量，避免紅色峰值。'],['加淡入淡出','拖曳音訊片段左上角淡化控制點，建立短淡入。'],['檢查結尾','在片尾做淡出，再播放檢查聽感。']]},
+  {title:'輸出影片', intro:'把完成的練習匯出成影片檔，為 5 週後的 3 分鐘作品累積經驗。', steps:[['切到 Deliver','選取 Deliver 頁面，確認時間軸範圍是整段影片。'],['選輸出格式','選 H.264 或 MP4 預設，設定檔名與儲存位置。'],['加入佇列','按 Add to Render Queue，再按 Render All。'],['確認成品','找到輸出檔並播放，檢查畫面、聲音和片尾。']]}
+];
+let current = 0;
+const topicMap = document.querySelector('#topicMap');
+const stepsHost = document.querySelector('#steps');
+const checks = [];
+function renderMap(){ topicMap.innerHTML=''; lessons.forEach((lesson,i)=>{const b=document.createElement('button'); b.className='topic'; b.setAttribute('aria-pressed',String(i===current)); b.innerHTML=`${i+1}. ${lesson.title}<small>${i===0?'入門':i===4?'作品輸出':'剪輯技能'}</small>`; b.addEventListener('click',()=>loadLesson(i)); topicMap.append(b);}); }
+function loadLesson(index){current=(index+lessons.length)%lessons.length;const lesson=lessons[current];document.querySelector('#lessonLabel').textContent=`主題 ${current+1} · ${current===0?'入門':'技能練習'}`;document.querySelector('#lessonTitle').textContent=lesson.title;document.querySelector('#lessonIntro').textContent=lesson.intro;stepsHost.innerHTML='';checks.length=0;document.querySelector('#completeMsg').hidden=true;lesson.steps.forEach(([title,detail],i)=>{const article=document.createElement('article');article.className='step';article.innerHTML=`<h3>${i+1}. ${title}</h3><p>${detail}</p><label><input type="checkbox">我完成了這一步</label>`;const input=article.querySelector('input');checks.push(input);input.addEventListener('change',updateProgress);stepsHost.append(article);});renderMap();updateProgress();}
+function updateProgress(){const count=checks.filter(c=>c.checked).length;const percent=count/checks.length*100;document.querySelector('#progressText').textContent=`${count}／${checks.length} 步`;document.querySelector('#progressBar').style.width=`${percent}%`;document.querySelector('.track').setAttribute('aria-valuenow',count);const complete=count===checks.length;document.querySelector('#completeMsg').hidden=!complete;document.querySelector('#progressHint').textContent=complete?'本課完成！地圖中還有其他主題可選。':'完成一課後，可以繼續下一課。';}
+function next(){loadLesson((current+1)%lessons.length);document.querySelector('#lessonSection').scrollIntoView({behavior:'smooth'});}
+document.querySelector('#nextLesson').addEventListener('click',next);document.querySelector('#continue').addEventListener('click',next);document.querySelector('#goMap').addEventListener('click',()=>document.querySelector('#mapSection').scrollIntoView({behavior:'smooth'}));document.querySelector('#goPractice').addEventListener('click',()=>document.querySelector('#lessonSection').scrollIntoView({behavior:'smooth'}));
+const dialog=document.querySelector('#shortcutDialog');document.querySelector('#shortcuts').addEventListener('click',()=>dialog.showModal());document.querySelector('#closeShortcuts').addEventListener('click',()=>dialog.close());
+loadLesson(0);
+</script>
 </body>
 </html>
