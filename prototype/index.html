@@ -45,6 +45,15 @@
     dialog::backdrop { background: #000a; }
     kbd { padding: 4px 8px; border: 1px solid #546174; border-radius: 6px; background: #242b36; }
     .done { padding: 14px; border-radius: 10px; background: #123a2d; color: #c8ffe3; font-weight: 700; }
+    .map-tools { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px; }
+    .map-tools input, .map-tools select, dialog select { width:auto; min-width:180px; padding:11px 13px; border:1px solid #465266; border-radius:10px; background:#121720; color:#f5f7fb; font:inherit; }
+    .difficulty { display:inline-block; margin-top:9px; padding:3px 8px; border-radius:20px; font-size:.78rem; background:#344154; color:#dce7ff; }
+    .history-list { padding-left:20px; }
+    .history-list li { margin:8px 0; color:#d7deea; }
+    .shortcut-list { max-height:55vh; overflow:auto; }
+    .shortcut-group { padding:12px 0; border-top:1px solid #354052; }
+    .shortcut-row { display:grid; grid-template-columns:1fr auto; gap:10px; padding:7px 0; }
+    .shortcut-row kbd { white-space:nowrap; }
     [hidden] { display: none !important; }
     @media (max-width: 600px) { main { padding: 22px 15px 40px; } .media { grid-template-columns: 1fr; } .toprow { align-items: flex-start; flex-direction: column; } }
   </style>
@@ -55,35 +64,61 @@
   <p class="muted">從基礎剪輯開始，選一個想練的主題。完成今天的任務後，還可以接著挑戰下一課。</p>
   <nav class="nav" aria-label="頁面導覽"><button class="primary" id="goMap">選學習主題</button><button id="goPractice">今日練習</button></nav>
   <section class="card progress"><div class="row"><h2>今天的進度</h2><strong id="progressText">0／4 步</strong></div><div class="track" role="progressbar" aria-label="今日練習進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="bar" id="progressBar"></div></div><p class="muted" id="progressHint">完成一課後，可以繼續下一課。</p></section>
-  <section class="card" id="mapSection"><h2>學習地圖</h2><p class="muted">挑選想學的主題；每個主題都有一個可以立刻動手的任務。</p><div class="map" id="topicMap"></div></section>
+  <section class="card" id="mapSection"><h2>完整技能地圖</h2><p class="muted">從入門到進階，涵蓋剪輯、色彩、Fusion、Fairlight 與輸出。搜尋或依難度篩選，點主題就能開始練。</p><div class="map-tools"><input id="topicSearch" type="search" placeholder="搜尋主題或技能"><select id="difficultyFilter" aria-label="依難度篩選"><option value="all">所有難度</option><option>入門</option><option>中級</option><option>進階</option></select></div><div class="map" id="topicMap"></div></section>
   <section class="card" id="lessonSection"><div class="lesson-head"><div><p class="tag" id="lessonLabel">主題 1 · 入門</p><h2 id="lessonTitle">建立專案與匯入素材</h2></div><button class="secondary" id="nextLesson">完成後學下一課 →</button></div>
     <p class="muted" id="lessonIntro"></p>
     <div class="media"><div><div id="steps"></div><p id="completeMsg" class="done" hidden>完成！這一課已完成。你可以選下一個主題繼續練習。</p></div>
-      <div><div class="mock" role="img" aria-label="DaVinci Resolve 編輯頁面的時間軸示意圖"><div class="preview">預覽畫面區</div><div class="timeline"><i></i><i></i><i></i></div><small class="muted">示意：影片片段排列在時間軸</small></div><p class="muted">視覺提示：上方是預覽，下方時間軸可以拖放和修剪片段。</p><a href="https://www.blackmagicdesign.com/products/davinciresolve/training" target="_blank" rel="noreferrer">開啟 Blackmagic Design 官方教學素材 ↗</a></div>
+      <div><div class="mock" role="img" aria-label="DaVinci Resolve 編輯頁面的時間軸示意圖"><div class="preview">預覽畫面區</div><div class="timeline"><i></i><i></i><i></i></div><small class="muted">示意：影片片段排列在時間軸</small></div><p class="muted">視覺提示：上方是預覽，下方時間軸可以拖放和修剪片段。</p><p><a href="https://www.blackmagicdesign.com/products/davinciresolve/training" target="_blank" rel="noreferrer">官方免費教學影片與練習素材 ↗</a></p><p><a href="https://www.blackmagicdesign.com/event/davinci-resolve-online-seminars" target="_blank" rel="noreferrer">官方線上研討會 ↗</a></p></div>
     </div>
   </section>
+  <section class="card" id="historySection"><div class="row"><h2>學習歷史</h2><button class="secondary" id="clearHistory">清除紀錄</button></div><p class="muted">紀錄保存在這台裝置的瀏覽器中。</p><ol class="history-list" id="historyList"></ol></section>
   <section class="card"><h2>繼續學習</h2><p class="muted">今天完成後不用停在這裡：從學習地圖選另一個主題，做一個短任務，逐步累積剪出 3 分鐘影片需要的能力。</p><button class="primary" id="continue">完成本課，繼續下一課</button></section>
 </main>
-<dialog id="shortcutDialog"><div class="row"><h2>常用快捷鍵</h2><button class="secondary" id="closeShortcuts">關閉</button></div><p>先記住這幾個，練習時可少找工具。</p><p><kbd>A</kbd> 選取工具　<kbd>B</kbd> 刀片工具</p><p><kbd>Space</kbd> 播放／暫停　<kbd>⌘/Ctrl + B</kbd> 在播放頭切開片段</p><p><kbd>⌘/Ctrl + Z</kbd> 復原　<kbd>Delete</kbd> 刪除選取片段</p><small class="muted">不同作業系統或鍵盤設定可能略有差異，請以軟體選單顯示為準。</small></dialog>
+<dialog id="shortcutDialog"><div class="row"><h2>快捷鍵總覽</h2><button class="secondary" id="closeShortcuts">關閉</button></div><label for="osSelect">選擇作業系統</label><select id="osSelect"><option value="mac">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option></select><p class="muted">以下依剪輯任務分類，收錄預設與進階快捷鍵。Resolve 支援自訂快捷鍵，並會依頁面和面板焦點改變；固定清單無法代表每台電腦的全部指派。要看含未指派命令的完整清單：Resolve > Keyboard Customization > All Commands。官方手冊說明可在這裡搜尋所有命令、查看目前按鍵和面板指派。</p><div class="shortcut-list" id="shortcutList"></div><p><a href="https://documents.blackmagicdesign.com/UserManuals/DaVinciResolveReferenceManual.pdf" target="_blank" rel="noreferrer">DaVinci Resolve 21.1 官方參考手冊 ↗</a></p></dialog>
 <script>
 const lessons = [
-  {title:'建立專案與匯入素材', intro:'從一段自己拍的手機影片開始，建立專案並把素材放進剪輯工作區。', steps:[['建立專案','在 Project Manager 按 New Project，命名「週末練習」，再按 Create。'],['匯入影片','在 Media Pool 空白處按右鍵選 Import Media，挑一段自己的影片後按 Open。'],['放到時間軸','切到 Edit 頁面，把影片拖到下方時間軸；提示建立時間軸時確認。'],['播放檢查','按 Space 播放與暫停，確認預覽畫面跟著時間軸移動。']]},
-  {title:'修剪片段與整理節奏', intro:'練習切開片段、刪掉多餘畫面，讓影片更俐落。', steps:[['找到多餘畫面','播放素材，找一段開頭或結尾不需要的部分。'],['切開片段','把播放頭移到切點，按 ⌘/Ctrl + B 分割片段。'],['刪除多餘片段','選取不需要的片段並按 Delete，再播放確認接點自然。'],['整理節奏','再找一個停頓或重複畫面修剪，讓內容更緊湊。']]},
-  {title:'加入標題與文字', intro:'替影片加上清楚的標題，開始整理觀眾看到的資訊。', steps:[['開啟標題','在 Effects 中找到 Titles，挑一個簡單標題拖到影片上方軌道。'],['修改文字','選取標題片段，在 Inspector 改成影片主題名稱。'],['調整長度','拖曳標題片段邊緣，讓文字停留約 3 秒。'],['播放檢查','播放標題出現的位置，確認沒有遮住重要畫面。']]},
-  {title:'調整音量與淡入淡出', intro:'讓聲音不突然爆出或中斷，替影片加上柔和的開頭或結尾。', steps:[['聽一次原音','播放片段，留意音量忽大忽小或背景雜音。'],['調整音量','選取音訊片段，在 Inspector 微調音量，避免紅色峰值。'],['加淡入淡出','拖曳音訊片段左上角淡化控制點，建立短淡入。'],['檢查結尾','在片尾做淡出，再播放檢查聽感。']]},
-  {title:'輸出影片', intro:'把完成的練習匯出成影片檔，為 5 週後的 3 分鐘作品累積經驗。', steps:[['切到 Deliver','選取 Deliver 頁面，確認時間軸範圍是整段影片。'],['選輸出格式','選 H.264 或 MP4 預設，設定檔名與儲存位置。'],['加入佇列','按 Add to Render Queue，再按 Render All。'],['確認成品','找到輸出檔並播放，檢查畫面、聲音和片尾。']]}
+ {title:'專案設定與素材管理',level:'入門',steps:['建立資料夾與命名規則','建立專案並設定影格率','理解 Media Storage 與 Media Pool','匯入影片、音訊、圖片','建立 Bin 分類素材','檢查素材影格率與音訊格式']},
+ {title:'剪輯介面與播放控制',level:'入門',steps:['認識 Media、Cut、Edit、Fusion、Color、Fairlight、Deliver 頁面','在來源檢視器預覽素材','使用播放頭逐格檢查','標記 In／Out 範圍','把素材加入時間軸','播放全片並做第一次檢查']},
+ {title:'基本剪接與時間軸',level:'入門',steps:['把多段片段排成順序','使用選取、刀片與磁吸工具','在播放頭分割片段','選取並刪除多餘片段','移動片段並避免空隙','播放檢查接點與敘事順序']},
+ {title:'修剪與節奏控制',level:'中級',steps:['使用 Ripple、Roll、Slip、Slide 修剪模式','調整片段入點和出點','延長或縮短片段而不破壞相鄰剪接','以 J／K／L 控制播放速度','使用波形找對白或音樂節點','比較修剪前後的節奏']},
+ {title:'轉場、標題與字幕',level:'入門',steps:['套用並調整轉場長度','建立簡單片頭標題','在 Inspector 修改字體與位置','建立字幕軌並輸入字幕','檢查字幕安全框與閱讀時間','輸出字幕或將字幕燒錄進影片']},
+ {title:'速度、穩定與畫面重構',level:'中級',steps:['使用 Change Clip Speed 調速','建立速度變化關鍵影格','啟用 Stabilization 並比較結果','使用 Transform 調整縮放和位置','裁切直式／橫式畫面','檢查動態流暢度與畫質']},
+ {title:'多機剪輯與同步',level:'進階',steps:['依音訊波形或時間碼同步素材','建立 Multicam Clip','設定角度並播放切換','在時間軸即時選角度','修正切換點與音訊來源','輸出多機剪輯版本']},
+ {title:'代理檔與媒體離線管理',level:'中級',steps:['理解原始媒體與 Proxy 的差異','建立 Proxy Media','切換 Proxy／原始媒體播放','整理媒體資料夾與備份','處理離線媒體並重新連結','確認交付前使用原始高畫質素材']},
+ {title:'色彩校正入門',level:'入門',steps:['認識 Color 頁面與節點','調整白平衡與曝光','使用 Lift、Gamma、Gain 做初步平衡','查看 Waveform 與 Vectorscope','比對前後畫面並套用至相似鏡頭','檢查膚色與高光細節']},
+ {title:'色彩管理、遮罩與追蹤',level:'進階',steps:['設定色彩科學與輸入色彩空間','理解 CST／色彩管理工作流程','用 Qualifier 選取顏色範圍','用 Power Window 限定調色區域','追蹤移動物件並修正遮罩','檢查不同鏡頭間色彩一致性']},
+ {title:'Fusion 合成與動態圖形',level:'進階',steps:['認識節點、MediaIn 與 MediaOut','用 Merge 疊合圖層','加入文字與簡單動畫','設定關鍵影格與曲線','用遮罩和追蹤建立局部效果','播放檢查效能並回到 Edit 頁面']},
+ {title:'Fairlight 音訊剪輯',level:'入門',steps:['整理對白、音樂與環境音軌','使用波形與音量表檢查素材','調整片段音量與淡入淡出','清除不需要的空白與噪音','加入 EQ 或降噪效果並 A/B 比較','使用耳機檢查每一段聲音']},
+ {title:'混音、旁白與音效',level:'進階',steps:['錄製旁白或 ADR','設定軌道、Bus 與聲像','使用 EQ 和 Dynamics 整理聲音','加入音效並對齊畫面動作','使用音量自動化控制段落','檢查峰值、響度與不同播放設備']},
+ {title:'輸出與交付',level:'入門',steps:['選擇 Deliver 頁面的平台預設','設定解析度、影格率與編碼','設定檔名和儲存位置','加入 Render Queue 並開始輸出','播放輸出檔檢查畫面與聲音','保存專案並備份使用到的素材']},
+ {title:'完整三分鐘作品企劃',level:'中級',steps:['寫下影片主題和一句核心訊息','列出開場、發展、結尾三段','拍攝或挑選足夠的 B-roll','完成粗剪並計時至至少三分鐘','加入標題、聲音與基本調色','輸出、回看並列出下一輪修改']},
+ {title:'進階特效與交付格式',level:'進階',steps:['探索 Edit 頁面效果與 OpenFX','使用遮罩、合成與動態模糊','了解色彩空間、Gamma 與 HDR 基礎','準備網路、廣播或封存版本','檢查字幕、音軌與安全區','整理版本與交付說明']}
 ];
 let current = 0;
 const topicMap = document.querySelector('#topicMap');
 const stepsHost = document.querySelector('#steps');
 const checks = [];
-function renderMap(){ topicMap.innerHTML=''; lessons.forEach((lesson,i)=>{const b=document.createElement('button'); b.className='topic'; b.setAttribute('aria-pressed',String(i===current)); b.innerHTML=`${i+1}. ${lesson.title}<small>${i===0?'入門':i===4?'作品輸出':'剪輯技能'}</small>`; b.addEventListener('click',()=>loadLesson(i)); topicMap.append(b);}); }
-function loadLesson(index){current=(index+lessons.length)%lessons.length;const lesson=lessons[current];document.querySelector('#lessonLabel').textContent=`主題 ${current+1} · ${current===0?'入門':'技能練習'}`;document.querySelector('#lessonTitle').textContent=lesson.title;document.querySelector('#lessonIntro').textContent=lesson.intro;stepsHost.innerHTML='';checks.length=0;document.querySelector('#completeMsg').hidden=true;lesson.steps.forEach(([title,detail],i)=>{const article=document.createElement('article');article.className='step';article.innerHTML=`<h3>${i+1}. ${title}</h3><p>${detail}</p><label><input type="checkbox">我完成了這一步</label>`;const input=article.querySelector('input');checks.push(input);input.addEventListener('change',updateProgress);stepsHost.append(article);});renderMap();updateProgress();}
+function renderMap(){const query=document.querySelector('#topicSearch').value.trim().toLowerCase();const level=document.querySelector('#difficultyFilter').value;topicMap.innerHTML='';lessons.forEach((lesson,i)=>{if(level!=='all'&&lesson.level!==level)return;if(query&&!lesson.title.toLowerCase().includes(query)&&!lesson.steps.join(' ').toLowerCase().includes(query))return;const b=document.createElement('button');b.className='topic';b.setAttribute('aria-pressed',String(i===current));b.innerHTML=`${i+1}. ${lesson.title}<small>${lesson.steps.length} 個練習步驟</small><span class="difficulty">${lesson.level}</span>`;b.addEventListener('click',()=>loadLesson(i));topicMap.append(b);});}
+function history(){return JSON.parse(localStorage.getItem('resolveLearningHistory')||'[]');}
+function logHistory(action){const entries=history();entries.unshift({date:new Date().toLocaleString('zh-TW'),title:lessons[current].title,action});localStorage.setItem('resolveLearningHistory',JSON.stringify(entries.slice(0,100)));renderHistory();}
+function renderHistory(){const list=document.querySelector('#historyList');list.innerHTML='';const entries=history();if(!entries.length){list.innerHTML='<li class="muted">還沒有紀錄，勾選第一個步驟就會開始記錄。</li>';return;}entries.forEach(item=>{const li=document.createElement('li');li.textContent=`${item.date}｜${item.title}｜${item.action}`;list.append(li);});}
+function loadLesson(index){current=(index+lessons.length)%lessons.length;const lesson=lessons[current];document.querySelector('#lessonLabel').textContent=`主題 ${current+1}／${lessons.length} · ${lesson.level}`;document.querySelector('#lessonTitle').textContent=lesson.title;document.querySelector('#lessonIntro').textContent='照順序逐步操作；不必一次做完，可以在假日分段練習。官方訓練課程涵蓋剪輯、色彩、Fusion、Fairlight 與交付。';stepsHost.innerHTML='';checks.length=0;document.querySelector('#completeMsg').hidden=true;lesson.steps.forEach((detail,i)=>{const article=document.createElement('article');article.className='step';article.innerHTML=`<h3>${i+1}. ${detail}</h3><p>在 DaVinci Resolve 實際完成「${detail}」，完成後播放或檢查結果，確認符合預期再往下。</p><label><input type="checkbox">我完成了這一步</label>`;const input=article.querySelector('input');checks.push(input);input.addEventListener('change',()=>{updateProgress();logHistory(input.checked?'完成一步':'取消完成標記');});stepsHost.append(article);});renderMap();updateProgress();logHistory('開始練習');}
 function updateProgress(){const count=checks.filter(c=>c.checked).length;const percent=count/checks.length*100;document.querySelector('#progressText').textContent=`${count}／${checks.length} 步`;document.querySelector('#progressBar').style.width=`${percent}%`;document.querySelector('.track').setAttribute('aria-valuenow',count);const complete=count===checks.length;document.querySelector('#completeMsg').hidden=!complete;document.querySelector('#progressHint').textContent=complete?'本課完成！地圖中還有其他主題可選。':'完成一課後，可以繼續下一課。';}
 function next(){loadLesson((current+1)%lessons.length);document.querySelector('#lessonSection').scrollIntoView({behavior:'smooth'});}
 document.querySelector('#nextLesson').addEventListener('click',next);document.querySelector('#continue').addEventListener('click',next);document.querySelector('#goMap').addEventListener('click',()=>document.querySelector('#mapSection').scrollIntoView({behavior:'smooth'}));document.querySelector('#goPractice').addEventListener('click',()=>document.querySelector('#lessonSection').scrollIntoView({behavior:'smooth'}));
-const dialog=document.querySelector('#shortcutDialog');document.querySelector('#shortcuts').addEventListener('click',()=>dialog.showModal());document.querySelector('#closeShortcuts').addEventListener('click',()=>dialog.close());
+const shortcutGroups={
+ '播放與導覽':[['播放／停止','Space'],['倒退一格','←'],['前進一格','→'],['倒退一秒','Shift + ←'],['前進一秒','Shift + →'],['跳至片頭','Home'],['跳至片尾','End'],['倒帶播放','J'],['停止播放','K'],['前進播放','L'],['播放頭移至下一剪接點','↓'],['播放頭移至上一剪接點','↑']],
+ '匯入與專案':[['新增專案','⌘/Ctrl + N'],['開啟專案','⌘/Ctrl + O'],['儲存專案','⌘/Ctrl + S'],['匯入媒體','⌘/Ctrl + I'],['新增 Bin','⌘/Ctrl + Shift + N'],['復原','⌘/Ctrl + Z'],['重做','⌘/Ctrl + Shift + Z']],
+ '剪接與修剪':[['選取工具','A'],['刀片工具','B'],['在播放頭分割','⌘/Ctrl + B'],['新增剪接（保留素材）','⌘/Ctrl + Shift + B'],['Ripple Delete','Shift + Backspace'],['刪除選取項目','Delete'],['複製','⌘/Ctrl + C'],['貼上','⌘/Ctrl + V'],['剪下','⌘/Ctrl + X'],['全選','⌘/Ctrl + A'],['取消選取','⌘/Ctrl + Shift + A'],['加入轉場','⌘/Ctrl + T'],['連結／解除連結片段','⌘/Ctrl + Shift + L']],
+ '標記與時間軸':[['標記 In','I'],['標記 Out','O'],['清除 In／Out','Alt/Option + X'],['新增 Marker','M'],['新增旗標','G'],['啟用／停用片段','D'],['吸附開關','N'],['加入至時間軸','F9'],['覆蓋至時間軸','F10'],['插入編輯','F9'],['覆蓋編輯','F10']],
+ '檢視與工作區':[['切換全螢幕檢視','⌘/Ctrl + F'],['顯示／隱藏 Inspector','⌘/Ctrl + Shift + I'],['顯示／隱藏 Media Pool','⌘/Ctrl + Shift + 1'],['切換 Edit 頁面','Shift + 4'],['切換 Color 頁面','Shift + 6'],['切換 Fairlight 頁面','Shift + 7'],['切換 Deliver 頁面','Shift + 8']],
+ '色彩、Fusion 與音訊':[['新增 Serial Node','Alt/Option + S'],['新增 Parallel Node','Alt/Option + P'],['啟用／停用節點','⌘/Ctrl + D'],['旁白錄音','Shift + R'],['淡入音訊快捷操作','使用片段淡化控制點'],['開啟鍵盤自訂','DaVinci Resolve > Keyboard Customization']]
+};
+function renderShortcuts(){const os=document.querySelector('#osSelect').value;const mod=os==='mac'?'⌘':'Ctrl';const alt=os==='mac'?'Option':'Alt';const list=document.querySelector('#shortcutList');list.innerHTML='';Object.entries(shortcutGroups).forEach(([group,items])=>{const section=document.createElement('section');section.className='shortcut-group';section.innerHTML=`<h3>${group}</h3>`;items.forEach(([name,key])=>{let shown=key.replaceAll('⌘/Ctrl',mod).replaceAll('Alt/Option',alt);const row=document.createElement('div');row.className='shortcut-row';row.innerHTML=`<span>${name}</span><kbd>${shown}</kbd>`;section.append(row);});list.append(section);});}
+const dialog=document.querySelector('#shortcutDialog');document.querySelector('#shortcuts').addEventListener('click',()=>{renderShortcuts();dialog.showModal();});document.querySelector('#osSelect').addEventListener('change',renderShortcuts);document.querySelector('#closeShortcuts').addEventListener('click',()=>dialog.close());
+document.querySelector('#topicSearch').addEventListener('input',renderMap);document.querySelector('#difficultyFilter').addEventListener('change',renderMap);document.querySelector('#clearHistory').addEventListener('click',()=>{localStorage.removeItem('resolveLearningHistory');renderHistory();});
 loadLesson(0);
+renderHistory();
 </script>
 </body>
 </html>
